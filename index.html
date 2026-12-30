@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Summer Solstice Dance | June 22, Half Moon Bay</title>
+<meta name="description" content="Dinner and dancing for high schoolers and new grads. Tuesday, June 22, 6:30 to 10 pm at IDES in Half Moon Bay. $25.">
+<meta property="og:title" content="Summer Solstice Dance">
+<meta property="og:description" content="Tuesday, June 22 at IDES in Half Moon Bay. Dinner and dancing, $25.">
+<meta name="theme-color" content="#F7B45C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23F2643D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=Yeseva+One&display=swap">
+
+<script>
+/* ============ YOUR SETTINGS (see SETUP.md) ============ */
+const SETTINGS = {
+  SERVER_URL: 'https://script.google.com/macros/s/AKfycbzn6Nt7qv33LoQbxvTkwHX764SmaOBJY1pRcSCg31JUrY146a1sx6T7-GQsqtn6oIm3/exec',         // your Apps Script web app link, ending in /exec
+  VENMO_NAME: 'Costapay', // Venmo username, without the @
+  PRICE_CENTS: 2500,      // must match PRICE_CENTS in Code.gs
+  CONTACT_NAME: '',       // shown on the page once filled in
+  CONTACT_DETAIL: ''      // phone number or email
+};
+/* ====================================================== */
+</script>
+
+<style>
+:root {
+  --ink: #3A1230; --ink-soft: #6B3F5A; --paper: #FFF5E4; --line: #E9CDAE;
+  --ember: #C93A1E; --field: #FFFCF6;
+  --display: 'Yeseva One', Georgia, serif;
+  --body: 'Albert Sans', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.1875rem/1.5 var(--body); color: var(--ink); background: #F7B45C; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2.4rem, 10vw, 3.5rem); }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---- The sunset: one fixed scene, moved only with transform + opacity ---- */
+.scene { position: fixed; inset: 0; height: 100lvh; overflow: hidden; z-index: -1;
+  background: linear-gradient(#F7B45C 0%, #FBC872 34%, #FFE2A6 58%); }
+.dusk { position: absolute; inset: 0; opacity: 0; will-change: opacity;
+  background: linear-gradient(#8E3563 0%, #DE5A4C 36%, #FFB05E 58%); }
+.sun { position: absolute; left: 50%; top: 0; width: min(62vw, 340px); aspect-ratio: 1; margin-left: calc(min(62vw, 340px) / -2);
+  will-change: transform; }
+.sun i { position: absolute; inset: 0; border-radius: 50%; }
+.sun .glow { inset: -75%; background: radial-gradient(circle, rgba(255,244,200,.8) 30%, rgba(255,220,140,.35) 48%, transparent 69%); }
+.sun .day { background: linear-gradient(#FFF3B8, #FFC247); }
+.sun .set { background: linear-gradient(#FFD25E, #F4502F); opacity: 0; will-change: opacity; }
+.sea { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(#F08A54, #A8405C 60%, #6A2650); }
+.glitter { position: absolute; top: 0; left: 50%; width: min(80vw, 460px); height: 100%; transform: translateX(-50%); }
+.bluff { position: absolute; right: 0; bottom: 0; width: max(100%, 700px); height: 42%; }
+
+/* ---- Hero ---- */
+.hero { min-height: 100svh; padding: max(2rem, env(safe-area-inset-top)) 1.5rem 2rem; display: flex; flex-direction: column;
+  justify-content: space-between; max-width: 68rem; margin: 0 auto; }
+.hero h1 { font-size: clamp(4rem, 21vw, 10rem); line-height: .88; margin-top: 4svh; }
+.hero h1 span { display: block; }
+.hero-foot { background: var(--paper); border-radius: 1.75rem; padding: 1.4rem; display: grid; gap: 1.1rem; }
+.when { font-size: 1.35rem; line-height: 1.3; font-weight: 600; }
+.when small { display: block; font-size: 1.1rem; font-weight: 400; color: var(--ink-soft); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.75rem; padding: .8rem 1.8rem;
+  border: 0; border-radius: 99px; background: var(--ember); color: #fff; font: 700 1.3rem/1 var(--body); text-decoration: none;
+  cursor: pointer; transition: transform .18s ease, background .18s ease; }
+.btn svg { transition: transform .25s ease; }
+.btn:active { transform: scale(.96); }
+@media (hover: hover) { .btn:hover { background: #A92C13; } .btn:hover svg { transform: translateY(4px); } }
+
+/* ---- Panels ---- */
+.panel { background: var(--paper); border-radius: 1.75rem; padding: 2.25rem 1.5rem; max-width: 42rem; margin: 0 auto; width: calc(100% - 1.5rem); }
+.details { margin-top: 30svh; }
+.rsvp { margin-top: 62svh; margin-bottom: 12svh; scroll-margin-top: 1.5rem; }
+dl { margin: 1.5rem 0 0; }
+dl > div { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+dt { color: var(--ink-soft); font-size: 1.05rem; }
+dd { margin: .1rem 0 0; font-size: 1.3rem; line-height: 1.35; font-weight: 600; }
+dd small { display: block; font-size: 1.1rem; font-weight: 400; margin-top: .2rem; }
+
+/* ---- Form ---- */
+.intro { margin-top: .7rem; }
+form { display: grid; gap: 1.25rem; margin-top: 1.6rem; }
+label, .label { display: block; font-weight: 600; margin-bottom: .4rem; }
+input, select { width: 100%; min-height: 3.5rem; padding: .7rem 1rem; font: 400 1.1875rem/1.3 var(--body); color: var(--ink);
+  background: var(--field); border: 1.5px solid #A67C8B; border-radius: .9rem; appearance: none; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%233A1230' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+input:focus, select:focus { outline: 3px solid var(--ember); outline-offset: 0; border-color: transparent; }
+[aria-invalid=true] { border-color: #B3261E; }
+.err { color: #A3201A; font-size: 1.05rem; margin-top: .35rem; }
+.err:empty { display: none; }
+.buy { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.stepper { display: flex; align-items: center; gap: .3rem; }
+.stepper button { width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 1.5px solid var(--ink); background: none; color: var(--ink); font: 400 1.7rem/1 var(--body); cursor: pointer; transition: transform .15s; touch-action: manipulation; }
+.stepper button:active { transform: scale(.88); }
+.stepper button:disabled { opacity: .35; }
+.stepper output { min-width: 2.6rem; text-align: center; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#others { display: grid; gap: 1.25rem; }
+.total { text-align: right; }
+.total strong { display: block; font: 400 2.6rem/1 var(--display); }
+.bump { animation: bump .3s ease; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+.pay { margin-top: 1.5rem; }
+#send { width: 100%; }
+#send.off { opacity: .45; }
+.btn.venmo { width: 100%; background: #0067C5; }
+@media (hover: hover) { .btn.venmo:hover { background: #00549F; } }
+.steps { margin-top: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+#qr-box { margin-top: 1.5rem; }
+#qr { width: 13rem; margin: .8rem auto 0; background: #fff; padding: .8rem; border-radius: .9rem; }
+#qr svg { display: block; width: 100%; height: auto; }
+.hint { font-size: 1.05rem; color: var(--ink-soft); margin-top: .6rem; text-align: center; }
+.notice { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: .9rem; background: #FFE3B8; }
+.notice button, .linkish { font: 600 1.1rem var(--body); color: var(--ink); background: none; border: 0; padding: .7rem 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.notice button { display: block; padding-bottom: 0; }
+
+/* ---- Confirmation ---- */
+#done { text-align: center; }
+#done h2 { font-size: clamp(2.7rem, 12vw, 4.4rem); }
+#done:focus { outline: none; }
+#done dl { text-align: left; }
+.in { animation: in .7s cubic-bezier(.2,.8,.2,1); }
+@keyframes in { from { opacity: 0; transform: translateY(24px); } }
+.foot { background: var(--ink); color: var(--paper); text-align: center; padding: 1.75rem 1.5rem max(1.75rem, env(safe-area-inset-bottom)); }
+
+@media (min-width: 720px) {
+  .hero { padding: 3rem; }
+  .hero-foot { grid-template-columns: 1fr auto; align-items: center; padding: 1.5rem 1.75rem; }
+  .panel { padding: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="dusk" id="dusk"></div>
+  <div class="sun" id="sun"><i class="glow"></i><i class="day"></i><i class="set" id="sunset"></i></div>
+  <div class="sea">
+    <svg class="glitter" viewBox="0 0 100 100" preserveAspectRatio="none" fill="#FFE0A0">
+      <rect x="22" y="2" width="56" height="2.2" rx="1"/><rect x="30" y="8" width="46" height="2.2" rx="1" opacity=".9"/>
+      <rect x="18" y="15" width="50" height="2.4" rx="1" opacity=".8"/><rect x="36" y="23" width="38" height="2.6" rx="1" opacity=".7"/>
+      <rect x="26" y="32" width="34" height="2.8" rx="1" opacity=".55"/><rect x="42" y="43" width="28" height="3" rx="1" opacity=".42"/>
+      <rect x="32" y="56" width="24" height="3" rx="1" opacity=".3"/>
+    </svg>
+  </div>
+  <svg class="bluff" viewBox="0 0 700 300" preserveAspectRatio="xMaxYMax slice">
+    <path d="M700 40C640 44 610 58 572 62c-22 3-30 30-44 52-12 20-40 30-62 58-20 26-60 36-96 62-40 28-90 40-150 66h480z" fill="#5A1F47"/>
+    <path d="M700 150c-50 6-84 30-130 42-60 16-90 50-170 70-70 18-150 22-230 38h530z" fill="#3A1230"/>
+  </svg>
+</div>
+
+<header class="hero">
+  <h1><span>Summer </span><span>Solstice </span><span>Dance</span></h1>
+  <div class="hero-foot">
+    <p class="when">Tuesday, June 22 <small>IDES, Half Moon Bay</small></p>
+    <a class="btn" href="#rsvp">RSVP
+      <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v15M2 11l6 6 6-6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="panel details" aria-labelledby="details-title">
+    <h2 id="details-title">Dinner, then dancing</h2>
+    <dl>
+      <div><dt>When</dt><dd>Tuesday, June 22, 6:30 to 10&nbsp;pm <small>Doors open at 6:30. Dinner is at 7.</small></dd></div>
+      <div><dt>Where</dt><dd>IDES, 735 Main St <small><a href="https://www.google.com/maps/search/?api=1&query=IDES+735+Main+St+Half+Moon+Bay+CA+94019" target="_blank" rel="noopener">Half Moon Bay, CA 94019</a></small></dd></div>
+      <div><dt>Price</dt><dd><span data-price>$25</span> per person <small>Includes dinner, drinks and dessert.</small></dd></div>
+      <div><dt>Sit-down dinner</dt><dd>Chicken, roasted potatoes, green salad and Hawaiian rolls</dd></div>
+      <div><dt>What to wear</dt><dd>Formal, modest attire</dd></div>
+      <div><dt>Who can come</dt><dd>High schoolers, freshman through senior <small>Just graduated? You can still come. No date required.</small></dd></div>
+      <div data-contact hidden><dt>Questions</dt><dd data-contact-text></dd></div>
+    </dl>
+  </section>
+
+  <section class="panel rsvp" id="rsvp" aria-label="RSVP and pay">
+    <div id="form-view">
+      <h2>Save your spot</h2>
+      <p class="intro">Fill this out, then pay with Venmo. Your spot is saved once your payment arrives.</p>
+      <form id="form" novalidate>
+        <div><label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="name-err"><p class="err" id="name-err"></p></div>
+        <div><label for="contact">Phone or email</label>
+          <input id="contact" name="contact" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="contact-err"><p class="err" id="contact-err"></p></div>
+        <div><label for="school">School</label>
+          <input id="school" name="school" autocomplete="off" maxlength="80" aria-describedby="school-err"><p class="err" id="school-err"></p></div>
+        <div><label for="grade">Grade this past year</label>
+          <select id="grade" name="grade" aria-describedby="grade-err">
+            <option value="">Choose one</option><option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior / new grad</option>
+          </select><p class="err" id="grade-err"></p></div>
+        <div class="buy">
+          <div role="group" aria-labelledby="tix-label"><span class="label" id="tix-label">Tickets</span>
+            <div class="stepper"><button type="button" id="less" aria-label="One fewer ticket">&minus;</button><output id="tickets" aria-live="polite">1</output><button type="button" id="more" aria-label="One more ticket">+</button></div></div>
+          <p class="total">Total <strong id="total" aria-live="polite">$25</strong></p>
+        </div>
+        <div id="others" hidden></div>
+      </form>
+      <div class="pay">
+        <button type="submit" form="form" class="btn off" id="send">Continue to payment</button>
+        <p class="hint" id="hint">Fill in every field to continue.</p>
+        <div class="notice" id="notice" role="status" hidden></div>
+      </div>
+    </div>
+
+    <div id="done" tabindex="-1" hidden>
+      <h2>One step left</h2>
+      <p class="intro" id="done-line"></p>
+      <div class="steps">
+        <a class="btn venmo" id="pay" target="_blank" rel="noopener">Pay with Venmo</a>
+        <p class="hint">Pays @<span id="handle"></span>. Keep the code <strong id="code"></strong> in the note so we can match your payment.</p>
+        <div class="notice" id="inapp" hidden>Venmo may not open from inside this app. If it doesn't, copy your payment link and open it in Safari or Chrome.<button type="button" id="copy">Copy payment link</button></div>
+        <div id="qr-box" hidden><p>On a computer? Scan this with your phone's camera.</p><div id="qr"></div></div>
+      </div>
+      <dl>
+        <div><dt>Tickets</dt><dd><span id="done-tickets"></span><small id="done-others"></small></dd></div>
+        <div><dt>When</dt><dd>Tuesday, June 22, 6:30 to 10&nbsp;pm <small>Dinner is at 7.</small></dd></div>
+        <div><dt>Where</dt><dd>IDES, 735 Main St, Half Moon Bay</dd></div>
+        <div><dt>What to wear</dt><dd>Formal, modest attire</dd></div>
+      </dl>
+      <p class="intro">Already paid? You're all set. Take a screenshot to keep this handy.</p>
+      <button type="button" class="linkish" id="edit">Change my RSVP</button><br>
+      <button type="button" class="linkish" id="again">RSVP for someone else</button>
+    </div>
+  </section>
+</main>
+<footer class="foot">Summer Solstice Dance, June 22<span data-contact hidden><br>Questions? <span data-contact-text></span></span></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'solstice-';
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(KEY + k); } catch {} }
+  };
+  const money = c => '$' + (c % 100 ? (c / 100).toFixed(2) : c / 100);
+  const MAX = 20;
+
+  /* ---- Sunset follows the scroll. After the RSVP, the sun comes back up. ---- */
+  const sun = $('sun'), dusk = $('dusk'), rsvp = $('rsvp');
+  let shown = null, queued = false, celebrating = false;
+  function paintSky() {
+    queued = false;
+    const target = celebrating ? 0 : Math.min(1, Math.max(0, scrollY / Math.max(1, rsvp.offsetTop - innerHeight * .8)));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    shown = shown === null || still ? target : shown + (target - shown) * .14;
+    if (Math.abs(target - shown) < .001) shown = target;
+    const h = sun.parentNode.offsetHeight, size = sun.offsetHeight;
+    sun.style.transform = `translateY(${h * (.2 + shown * .38) - size * shown * .55}px)`;
+    dusk.style.opacity = $('sunset').style.opacity = shown;
+    if (shown !== target) queueSky();
+  }
+  function queueSky() { if (!queued) { queued = true; requestAnimationFrame(paintSky); } }
+  addEventListener('scroll', queueSky, { passive: true });
+  addEventListener('resize', queueSky);
+  paintSky();
+
+  /* ---- Form ---- */
+  const fields = ['name', 'contact', 'school', 'grade'];
+  let tickets = 1, others = [], working = false;
+
+  document.querySelectorAll('[data-price]').forEach(el => el.textContent = money(SETTINGS.PRICE_CENTS));
+  const contactLine = [SETTINGS.CONTACT_NAME, SETTINGS.CONTACT_DETAIL].filter(Boolean).join(', ');
+  if (contactLine) {
+    document.querySelectorAll('[data-contact]').forEach(el => el.hidden = false);
+    document.querySelectorAll('[data-contact-text]').forEach(el => el.textContent = contactLine);
+  }
+
+  const problems = {
+    name: v => v ? '' : 'Add your name.',
+    contact: v => {
+      const n = v.replace(/\D/g, '').length;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (/^[\d\s()+.\-]+$/.test(v) && n >= 10 && n <= 15) ? '' : 'Add a full phone number or email.';
+    },
+    school: v => v ? '' : 'Add your school.',
+    grade: v => v ? '' : 'Choose your grade.'
+  };
+  const value = f => $(f).value.trim();
+  const otherNames = () => Array.from({ length: tickets - 1 }, (_, i) => (others[i] || '').trim());
+  const ready = () => fields.every(f => !problems[f](value(f))) && otherNames().every(Boolean);
+
+  /* One name field per extra ticket. Names stay remembered if the count goes down and back up. */
+  function drawOthers() {
+    const box = $('others');
+    while (box.children.length > tickets - 1) box.lastChild.remove();
+    while (box.children.length < tickets - 1) {
+      const i = box.children.length, id = 'other-' + i;
+      const row = document.createElement('div');
+      row.innerHTML = `<label for="${id}">Ticket ${i + 2}: guest's name</label>
+        <input id="${id}" autocomplete="off" maxlength="80" aria-describedby="${id}-err"><p class="err" id="${id}-err"></p>`;
+      const input = row.querySelector('input');
+      input.value = others[i] || '';
+      input.addEventListener('input', () => { others[i] = input.value; if ($(id + '-err').textContent) showOtherProblem(i); save(); refresh(); });
+      box.append(row);
+    }
+    box.hidden = tickets < 2;
+  }
+  function showOtherProblem(i) {
+    const msg = otherNames()[i] ? '' : "Add this guest's name.";
+    $(`other-${i}-err`).textContent = msg;
+    $('other-' + i).setAttribute('aria-invalid', String(!!msg));
+    return msg;
+  }
+  function showProblem(f) {
+    const msg = problems[f](value(f));
+    $(f + '-err').textContent = msg;
+    $(f).setAttribute('aria-invalid', String(!!msg));
+    return msg;
+  }
+  function refresh() {
+    drawOthers();
+    $('tickets').textContent = tickets;
+    $('total').textContent = money(tickets * SETTINGS.PRICE_CENTS);
+    $('less').disabled = tickets <= 1;
+    $('more').disabled = tickets >= MAX;
+    $('send').classList.toggle('off', !ready() || working);
+    $('send').textContent = working ? 'Saving your RSVP' : 'Continue to payment';
+    $('hint').hidden = ready();
+  }
+  function save() { store.set('form', { ...Object.fromEntries(fields.map(f => [f, $(f).value])), tickets, others }); }
+  function restore() {
+    const s = store.get('form');
+    if (!s) return;
+    fields.forEach(f => { $(f).value = s[f] || ''; });
+    tickets = Math.min(MAX, Math.max(1, parseInt(s.tickets, 10) || 1));
+    others = Array.isArray(s.others) ? s.others : [];
+  }
+  fields.forEach(f => {
+    $(f).addEventListener('input', () => { if ($(f + '-err').textContent) showProblem(f); save(); refresh(); });
+    $(f).addEventListener('blur', () => { if (value(f)) showProblem(f); });
+  });
+  function step(by) {
+    tickets = Math.min(MAX, Math.max(1, tickets + by));
+    save(); refresh();
+    const t = $('total'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump');
+  }
+  $('less').onclick = () => step(-1);
+  $('more').onclick = () => step(1);
+
+  function notice(text) { $('notice').hidden = !text; $('notice').textContent = text || ''; }
+
+  /* ---- Send the RSVP. The code stays the same on retries, so nobody is listed twice. ---- */
+  function newCode() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32, no lookalikes
+    return Array.from(crypto.getRandomValues(new Uint8Array(6)), n => letters[n % 32]).join('');
+  }
+  async function send(body) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000);
+    try {
+      // A plain-text body keeps the browser from sending a preflight, which Apps Script can't answer.
+      const res = await fetch(SETTINGS.SERVER_URL, { method: 'POST', body: JSON.stringify(body), signal: stop.signal });
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    if (working) return;
+    const bad = [...fields.filter(showProblem), ...otherNames().map((_, i) => i).filter(showOtherProblem).map(i => 'other-' + i)];
+    if (bad.length) return $(bad[0]).focus();
+    if (!SETTINGS.SERVER_URL) return notice("RSVPs aren't open yet. Check back soon.");
+    const code = store.get('code') || newCode();
+    store.set('code', code);
+    working = true; notice(''); refresh();
+    let r;
+    try {
+      r = await send({
+        code, shownCents: tickets * SETTINGS.PRICE_CENTS,
+        guest: { ...Object.fromEntries(fields.map(f => [f, value(f)])), tickets, others: otherNames() }
+      });
+    } catch { r = { message: "We couldn't reach the guest list. Your info is still here, so check your connection and try again." }; }
+    working = false; refresh();
+    if (r.state === 'saved') { store.set('rsvp', r); return showPay(r, true); }
+    if (r.state === 'already_paid') {
+      store.del('code'); store.del('rsvp');
+      return notice("Your first RSVP is already marked paid, so it can't be changed here. To buy more tickets, set the count to just the new ones and continue.");
+    }
+    notice(r.message || 'Something went wrong. Please try again.');
+  };
+
+  /* ---- Pay step ---- */
+  function showPay(r, fresh) {
+    const link = 'https://venmo.com/' + encodeURIComponent(SETTINGS.VENMO_NAME) + '?txn=pay&audience=private&amount=' + (r.cents / 100).toFixed(2)
+      + '&note=' + encodeURIComponent(`Solstice Dance ${r.code} ${r.name}`);
+    $('done-line').textContent = `We got your RSVP, ${r.name}. Pay to save your spot.`;
+    $('pay').href = link;
+    $('pay').textContent = `Pay ${money(r.cents)} with Venmo`;
+    $('handle').textContent = SETTINGS.VENMO_NAME;
+    $('code').textContent = r.code;
+    $('done-tickets').textContent = `${r.tickets} ${r.tickets === 1 ? 'ticket' : 'tickets'}, ${money(r.cents)}`;
+    $('done-others').textContent = r.others && r.others.length ? 'With ' + r.others.join(', ') : '';
+    $('copy').textContent = 'Copy payment link';
+    $('form-view').hidden = true;
+    $('done').hidden = false;
+    celebrating = true; queueSky();
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) showQr(link);
+    if (fresh) {
+      $('done').classList.add('in');
+      $('done').focus({ preventScroll: true });
+      rsvp.scrollIntoView();
+    }
+  }
+  /* Computers only: the QR code opens the same link on a phone. If it can't load, the button still works. */
+  function showQr(link) {
+    const draw = () => {
+      const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+      $('qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+      $('qr-box').hidden = false;
+    };
+    if (window.qrcode) return draw();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+    s.integrity = 'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1';
+    s.crossOrigin = 'anonymous';
+    s.onload = draw;
+    document.head.append(s);
+  }
+  function backToForm() {
+    store.del('rsvp');
+    $('done').hidden = true; $('form-view').hidden = false; $('qr-box').hidden = true;
+    celebrating = false; notice(''); refresh(); queueSky(); rsvp.scrollIntoView();
+  }
+  $('edit').onclick = backToForm; // same code, so it updates the same row
+  $('again').onclick = () => {
+    store.del('code'); store.del('form');
+    fields.forEach(f => { $(f).value = ''; $(f + '-err').textContent = ''; $(f).removeAttribute('aria-invalid'); });
+    tickets = 1; others = []; $('others').textContent = '';
+    backToForm();
+  };
+
+  /* ---- In-app browsers (Instagram, Snapchat, TikTok...) ---- */
+  if (/Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent)) $('inapp').hidden = false;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('pay').href); $('copy').textContent = 'Link copied'; }
+    catch { $('copy').textContent = $('pay').href; }
+  };
+
+  restore(); refresh();
+  const waiting = store.get('rsvp');
+  if (waiting) showPay(waiting);
+})();
+</script>
+</body>
+</html>
